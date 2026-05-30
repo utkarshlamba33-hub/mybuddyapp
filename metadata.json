@@ -1,0 +1,6 @@
+{
+  "name": "My Buddy",
+  "description": "Your Personal AI Fashion Stylist. Upload your photo and instantly discover personalized outfits, AI-generated fashion looks, matching colors, and shopping recommendations.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
