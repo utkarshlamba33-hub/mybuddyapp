@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global safety net catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Standard high-reliability helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper to extract incoming state data
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Helper to extract existing state data
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity-specific validation checks
+    function isValidSavedOutfit(data) {
+      return data.keys().hasAll(['id', 'name', 'occasion', 'category', 'description', 'whySuits', 'accessories', 'confidenceScore', 'searchKeyword', 'userId', 'createdAt'])
+        && data.keys().size() == 11
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.occasion is string && data.occasion.size() <= 100
+        && data.category is string && data.category.size() <= 100
+        && data.description is string && data.description.size() <= 2000
+        && data.whySuits is string && data.whySuits.size() <= 2000
+        && data.accessories is list
+        && data.confidenceScore is int && data.confidenceScore >= 0 && data.confidenceScore <= 100
+        && data.searchKeyword is string && data.searchKeyword.size() <= 500
+        && data.userId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidSavedPalette(data) {
+      return data.keys().hasAll(['name', 'swatches', 'description', 'matchingAccessories', 'userId', 'createdAt'])
+        && data.keys().size() == 6
+        && data.name is string && data.name.size() <= 200
+        && data.swatches is list
+        && data.description is string && data.description.size() <= 2000
+        && data.matchingAccessories is list
+        && data.userId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidWishlistItem(data) {
+      return data.keys().hasAll(['id', 'name', 'brand', 'price', 'store', 'searchQuery', 'category', 'userId', 'createdAt'])
+        && data.keys().size() == 9
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.brand is string && data.brand.size() <= 200
+        && data.price is string && data.price.size() <= 100
+        && data.store is string && data.store.size() <= 100
+        && data.searchQuery is string && data.searchQuery.size() <= 2000
+        && data.category is string && data.category.size() <= 100
+        && data.userId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['id', 'sender', 'text', 'timestamp', 'userId', 'createdAt'])
+        && data.keys().size() == 6
+        && data.id is string && data.id.size() <= 128
+        && data.sender is string && (data.sender == 'user' || data.sender == 'buddy')
+        && data.text is string && data.text.size() <= 4000
+        && data.timestamp is string && data.timestamp.size() <= 100
+        && data.userId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    // 1. Saved Outfits Rules
+    match /savedOutfits/{outfitId} {
+      allow create: if isSignedIn() 
+        && isValidId(outfitId) 
+        && isValidSavedOutfit(incoming());
+      
+      allow read, delete: if isSignedIn() 
+        && existing().userId == request.auth.uid;
+    }
+
+    // 2. Saved Palettes Rules
+    match /savedPalettes/{paletteId} {
+      allow create: if isSignedIn() 
+        && isValidId(paletteId) 
+        && isValidSavedPalette(incoming());
+      
+      allow read, delete: if isSignedIn() 
+        && existing().userId == request.auth.uid;
+    }
+
+    // 3. Wishlist Items Rules
+    match /wishlistItems/{itemId} {
+      allow create: if isSignedIn() 
+        && isValidId(itemId) 
+        && isValidWishlistItem(incoming());
+      
+      allow read, delete: if isSignedIn() 
+        && existing().userId == request.auth.uid;
+    }
+
+    // 4. Chat Logs Rules
+    match /chatHistory/{msgId} {
+      allow create: if isSignedIn() 
+        && isValidId(msgId) 
+        && isValidChatMessage(incoming());
+      
+      allow read, delete: if isSignedIn() 
+        && existing().userId == request.auth.uid;
+    }
+  }
+}

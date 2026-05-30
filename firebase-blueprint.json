@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "savedOutfit": {
+      "title": "Saved Outfit",
+      "description": "An outfit design pinned by the user to their Lookbook stash.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "occasion": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "whySuits": { "type": "string" },
+        "accessories": { "type": "array" },
+        "confidenceScore": { "type": "integer" },
+        "searchKeyword": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "userId", "createdAt"]
+    },
+    "savedPalette": {
+      "title": "Saved Palette",
+      "description": "A tonal color palette with hex swatches saved by the user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "swatches": { "type": "array" },
+        "description": { "type": "string" },
+        "matchingAccessories": { "type": "array" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "swatches", "userId", "createdAt"]
+    },
+    "wishlistItem": {
+      "title": "Wishlist Item",
+      "description": "A tailored shopping link pinned to the Bespoke Shopping List.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "price": { "type": "string" },
+        "store": { "type": "string" },
+        "searchQuery": { "type": "string" },
+        "category": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "userId", "createdAt"]
+    },
+    "chatMessage": {
+      "title": "Chat Message",
+      "description": "A conversation text bubble exchanged between user and Stylist Buddy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "buddy"] },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sender", "text", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/savedOutfits/{outfitId}": {
+      "schema": "savedOutfit",
+      "description": "Global user saved outfits."
+    },
+    "/savedPalettes/{paletteId}": {
+      "schema": "savedPalette",
+      "description": "Global user saved color palettes."
+    },
+    "/wishlistItems/{itemId}": {
+      "schema": "wishlistItem",
+      "description": "Global user curated shop items."
+    },
+    "/chatHistory/{msgId}": {
+      "schema": "chatMessage",
+      "description": "Global chat message logs."
+    }
+  }
+}
